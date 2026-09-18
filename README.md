@@ -1,34 +1,58 @@
 # AI Agents — Learning
 
-A small LangChain **ReAct agent** built while learning how tool-using agents work.
+Working through agent architectures with LangChain and LangGraph, from a single
+tool-using agent up to an organization that builds its own agents at runtime.
+Each folder is a step up in autonomy: who decides what happens next moves from
+me, to the graph, to the model.
 
-The agent reasons in a Thought → Action → Observation loop, deciding on its own which
-tool to call for a given question and chaining several tools together when it needs to.
+| Project | What it is | Who decides the next step |
+|---|---|---|
+| [`langraph-folder/`](langraph-folder) | LangGraph fundamentals — sequential, conditional, parallel and iterative workflows, and a blog writer | I wire the edges |
+| [`langchain-folder/single-agent.py`](langchain-folder/single-agent.py) | A ReAct agent with web search, weather and news tools | The model picks tools, I fixed the loop |
+| [`langchain-folder/multi-agent (Research)/`](langchain-folder/multi-agent%20(Research)) | A research pipeline: finder → scraper → writer → critic | I fixed the roles and the order |
+| [`agentic-chatbot/`](agentic-chatbot) | A Streamlit chatbot with tools and SQLite-checkpointed threads | The model, within one fixed graph |
+| [`autonomos_ai_agent/`](autonomos_ai_agent) | **An autonomous AI organization.** Plans, decomposes, builds its own agents, executes, judges its own work, replans | The graph decides the tasks, the agents, their prompts and their tools |
 
-## Tools
-
-| Tool | What it does |
-|---|---|
-| `TavilySearchResults` | General web search (2 results per query) |
-| `get_weather(city)` | Current temperature, humidity, conditions and local time via WeatherStack |
-| `get_news(topic)` | 5 most recent English-language articles on a topic via NewsAPI |
-
-## How it fits together
-
-- `create_react_agent` binds the LLM, the ReAct prompt, and the tool descriptions into a
-  unit that **decides** the next step.
-- `AgentExecutor` is the runtime that **does** it — parses the chosen action, runs the
-  Python function, feeds the result back, and repeats until a Final Answer appears.
-- Each tool's docstring is not a comment: it is the description the model uses to decide
-  when that tool applies.
+The last one is the interesting one — it has [its own
+README](autonomos_ai_agent/README.md).
 
 ## Setup
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env   # then fill in your keys
-python tuts.py
+cp .env.example .env    # then fill in your keys
 ```
 
-Keys needed: [Tavily](https://tavily.com), [Groq](https://console.groq.com),
-[WeatherStack](https://weatherstack.com), [NewsAPI](https://newsapi.org).
+Every project reads its keys from this single repo-root `.env`.
+
+| Key | Needed by | Get it from |
+|---|---|---|
+| `CHAT_GROQ_KEY` | everything | [console.groq.com](https://console.groq.com) |
+| `TAVILY_API_KEY` | anything that searches | [tavily.com](https://tavily.com) |
+| `WEATHER_API_KEY` | the ReAct agent only | [weatherstack.com](https://weatherstack.com) |
+| `NEWS_API_KEY` | the ReAct agent only | [newsapi.org](https://newsapi.org) |
+
+## Running things
+
+```bash
+# The autonomous organization
+cd autonomos_ai_agent && python graph.py "your objective here"
+
+# The ReAct agent
+python "langchain-folder/single-agent.py"
+
+# The research pipeline
+cd "langchain-folder/multi-agent (Research)" && python main.py
+
+# The chatbot
+streamlit run agentic-chatbot/simple-agent-frontend.py
+
+# Any of the LangGraph workflow examples
+python langraph-folder/blog_writer.py
+```
+
+Models are Groq-hosted throughout. The newer code defaults to
+`openai/gpt-oss-120b`; the earlier examples still name `qwen/qwen3.6-27b`,
+which is a reasoning model and needs more output headroom than a free account
+allows for the structured-output work — `autonomos_ai_agent/main.py` explains
+that switch where it happens.

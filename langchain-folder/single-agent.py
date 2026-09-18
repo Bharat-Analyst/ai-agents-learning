@@ -73,11 +73,6 @@ def get_news (topic : str) -> list:
     ]
 
 
-
-
-
-
-
 #Prompt Intialization
 prompt = hub.pull('hwchase17/react')
 #Create Tools

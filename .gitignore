@@ -9,6 +9,19 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local chat checkpoints (agentic-chatbot) -- runtime state, and they hold
+# whatever was said in the conversations.
+*.db
+*.db-wal
+*.db-shm
+
+# Streamlit symlinks its own bundled agent skills into the repo. The link
+# targets a local conda env, so it is broken anywhere else.
+.agents/
+.claude/skills/developing-with-streamlit
 
 # Editor / OS
 .vscode/

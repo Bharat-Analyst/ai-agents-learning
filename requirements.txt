@@ -1,6 +1,24 @@
+# Shared across the repo.
 python-dotenv
-langchain
-langchain-community
-langchain-groq
-tavily-python
 requests
+
+# LangChain / LangGraph. autonomos_ai_agent uses langchain.agents.create_agent,
+# which only exists in langchain 1.x -- 0.x will fail to import.
+langchain>=1.0
+langchain-core>=1.0
+langchain-groq
+langgraph>=1.0
+pydantic>=2
+
+# Tools: web search and page extraction.
+tavily-python
+langchain-tavily
+beautifulsoup4
+trafilatura
+readability-lxml
+lxml
+
+# Earlier projects in this repo.
+langchain-community   # langchain-folder, agentic-chatbot
+streamlit             # agentic-chatbot frontend
+rich                  # langchain-folder/multi-agent (Research)
